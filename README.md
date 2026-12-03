@@ -2,101 +2,143 @@
 
 # Version
 
-v2.3.6
+v2.3.7
 
 # Releases
 
-## Release v2.3.6
+## Release v2.3.7
 
-From PR #23789: https://github.com/lobehub/lobehub/pull/23789
+From PR #24338: https://github.com/lobehub/lobehub/pull/24338
 
-# 🚀 LobeHub Release (20261124)
+# 🚀 LobeHub Release (20261203)
 
-**Release Date:** November 24, 2026  
-**Since v2.3.5:** 358 merged PRs · 12 contributors
+**Release Date:** December 3, 2026  
+**Since v2.3.6:** 374 merged PRs · 14 contributors
 
-> This release makes Agents easier to share and to work with in Channels, regroups Skills and Connectors into one Marketplace, and adds a Compact interface density across the app.
+> Agents can now run on cloud machines, post cards into Channels, and be driven from outside LobeHub through a full runs API. Chats also stay fresher with less polling.
 
 ---
 
 ## ✨ Highlights
 
-- **Agent Share for teams and contacts** — Share an Agent by card, open its device to contacts or anyone with the link, and read visitor conversations on their own page. (#23524, #23495, #23738, #23472, #23741)
-- **Channels that Agents can act in** — Agents ask for connectors with one-click cards, list and steer their Threads, and turn `@Name` into real mentions; people can search, mute and delete messages. (#23611, #23699, #23341, #23288, #23293, #23602, #23298)
-- **Marketplace** — Skills, Connectors and Agents now live in one catalog, with 175 official MCP servers, GitHub skill imports and updates for installed skills. (#23509, #23702, #23409, #23453, #23563)
-- **On-demand tools** — Connected tools and skills are opt-in per Agent and load only when a run activates them, keeping prompts short and the prompt cache intact. (#23466, #23329, #23412, #23525, #23629)
-- **Compact density** — A new Compact / Loose interface density, applied to Home, the sidebar, conversations and tasks. (#23406, #23467, #23501, #23542)
-- **Character avatars** — An Agent's avatar can be picked as a character and acts out its runs. (#23671, #23624)
-- **Open API** — New `/api/v1/documents`, a generation API for text, image, video and speech, OAuth discovery metadata and unified errors and pagination. (#23463, #23267, #23679, #23231)
+- **Agent Runs API** — Start runs asynchronously, follow their status over SSE, then cancel, steer, answer interventions or send tool results from your own code. You can add context to a run and replace it mid-run, and set `reasoningEffort`, `toolChoice` or a different model per call. (#23253, #24103, #24296, #24298, #24125)
+- **Cloud machines for Agents** — Choose where a new Agent runs while you create it, including a cloud host. Cloud machines get their own label in device settings and pickers, and a sleeping machine shows a wake hint instead of failing silently. (#24150, #24245, #24289, #24268, #24325)
+- **A2UI cards in topics** — Agents can answer with interactive cards, and can post cards outside their reply through webhook and Task delivery. External runtimes render the same cards with `lh card render`. (#23825, #23867, #23874)
+- **Push instead of polling** — Channels, the inbox badge and Agent runs now update from gateway push. The desktop app stops polling while its window is hidden. (#24185, #24191, #24194, #24152)
+- **Fewer surprise cache misses** — Before a long chat would re-read its whole history (after an idle gap, a model switch or a tool change), the chat warns you first. Context usage estimates now use the model's own token counts. (#24013, #24148, #24053)
+- **Scheduled tasks calendar** — See scheduled tasks in a calendar view, open them from their own sidebar entry, and open task details straight from cache. (#24024, #24186, #24098)
 
 ---
 
 ## 🏗️ Core Agent & Architecture
 
-### Agents and projects
+### Agent runtime
 
-- Pick visibility when creating an Agent in a Workspace, and see why an Agent is not accessible. (#23528, #23519)
-- Agent authors can delete an Agent that carries teammates' Topics, with a confirmation that lists the impact. (#22313)
-- Permissions, visibility and transfer moved into Agent settings; the Agent settings sidebar is regrouped. (#23753, #23697, #23669)
-- Each project has one environment with any number of repositories, ordered by priority. (#23402, #23532)
-- Topics can have parent Topics, with `lh topic stop / archive / unarchive`. (#23317)
+- Agents pick up agent files from directories they enter mid-run. (#23959)
+- Sub-agent runs have a default step budget, and `callSubAgent` timeouts now apply in single chat. (#24055, #24067)
+- Runs waiting on an unanswered card expire after 24 hours, and todo-only loops pause instead of spinning. (#23785, #22438)
+- LLM calls stop before the step invocation is killed. (#23363)
+- Run spend is attributed to the root Agent. (#23847)
+- The available-skills snapshot is reused across warm turns, and cloud-sandbox prompt blocks stay on a snapshot, so more requests hit the prompt cache. (#23815, #24241)
 
-### Coding agents
+### Conversation
 
-- Claude Code permission modes and plan approval, and a Codex Plan switch, under Better Coding Experience. (#23403, #23675)
-- Antigravity runs over ACP, so follow-ups steer the running turn; model and effort selection are supported. (#23764, #23596)
-- CLI agents installed in WSL and in any install folder are detected and can run. (#23670, #23681)
-- Uploaded images reach live Claude Code and Codex runs. (#23362, #23330)
+- Compression shows as a divider, and you can scroll through the history it replaced. (#23846)
+- Edit a sent message into a new topic, attachments included. (#23955)
+- Switching topics, opening chats and streaming rich replies cause fewer re-renders. Scrolling long chats no longer recalculates styles for the whole page. (#22939, #23077, #24034, #23294)
+- Agents that can't be steered are restarted when you send a follow-up. Steered messages are marked with an arrow. (#24029, #23946)
 
-### Models
+### MCP & tools
 
-- Added GPT-6.2 Astra and Sol, GPT Image 2.6 Flare and Sunburst, and Gemini 4 Neon. (#23287, #22806, #23494)
+- MCP servers can ask for input through Form and URL elicitation, including servers run on `lh connect` devices. (#21750, #24108)
+- MCP Apps views from device-run servers render on every client. (#24039)
+- Legacy MCP plugins migrate to connectors. (#23969)
+- Vision models receive the images MCP tools return, and server MCP tool results reach the model once. (#24106, #24092)
 
 ---
 
-## 📱 Channels & Integrations
+## 📱 Platforms / Integrations
 
-- Device owners approve Channel Agents on their private devices, and are asked in their own conversation with the Agent. (#23620, #23656)
-- A failed reply shows as an error card in the Agent's reply slot, including share limits. (#23504, #23707)
-- Queued requests from one person are answered together in one run. (#23634)
-- Bots can limit device access to listed Channels. (#21974, #23544)
-- Share Topics, Agents and AI generations to X, Weibo, Instagram and WeChat Moments. (#23168)
+### Devices & cloud machines
+
+- Open a terminal from the device detail page, and search the device list. (#24027, #24147)
+- `lh device exec`, `lh agent exec` and `lh device bridge` run commands on connected devices. (#24087)
+- Android and iOS devices get their own icons. (#21972)
+- A refused cloud device wake says why. (#24153)
+- Heterogeneous Agents in a project run on their own device first. (#24000)
+
+### OpenAPI
+
+- `stream: true` on text and object generations, image parts in generation messages, and token usage (including cached input tokens) on object generations. (#24121, #23937, #24201)
+- Runs record the API key or OAuth client that started them. Access tokens issued to user-created OAuth apps now last one hour. (#24133, #24220)
+- `/api/v1/llms.txt` and `/api/v1/llms-full.txt` describe the API for AI agents, generated from the live OpenAPI spec. (#24204)
+
+### Bots & webhooks
+
+- Idle persistent bots can sleep and wake on demand. (#24003)
+- Inbound webhooks accept their key as `?key=` for senders that can only set a URL. (#24329)
+- Telegram replies stay inside the forum topic they answer. (#23950)
+
+### Models
+
+- Featured models appear in the model switch, and disabled models are listed dimmed with a reason. (#23470, #24025)
+- New cards: Gemini 4 Hydrogen, Vertex Argon/Hydrogen, StepFun Step 5, GLM-5.4, Qwen4 Max and Hy4 flash. Retired Volcengine Seedream image models are replaced. (#24205, #24295, #24267, #24064)
+- `ENABLED_DEEPSEEK` now controls whether DeepSeek is shown. (#15779)
 
 ---
 
 ## 🖥️ CLI & User Experience
 
-- Settings: chat preferences gather into a Conversation page; environments and the Vault merge into one entry; the Vault list and forms are redesigned. (#23628, #23547, #23645)
-- Tasks: scheduled tasks appear as a tab and a schedule table grouped by health; tasks and goals share one navigation. (#23622, #23661, #23561)
-- Command K finds files by their parsed text. (#23779)
-- Subscription copy: Basic explains that it excludes hosted model usage, and plan-covered usage rows show an included label. (#23640, #23718, #23780)
-- CLI: `lh agent connect`, `lh quota` and `--visibility` for `lh task`. (#23752, #23331, #23539)
+- `lh login --pair` signs in with a one-time pairing code. (#24333)
+- Rename a topic by double-clicking its row, move through topic rows with the keyboard, and press F2 to rename. (#23373, #23936)
+- Optionally hide the running time in the topic list. (#23068)
+- Favorite knowledge bases. New favorites go to the top and can be removed with one click. (#23794, #23865)
+- Account and space settings are split, and opening Settings starts on the current space. (#23788, #23899)
+- Ask-user questions have named tabs, a Next button and a single note, and pressing Esc keeps your draft. (#23890)
+- Desktop: open an unbound `lh app` directory as a new project. (#23880)
+- An Agent profile now has a Deliveries tab. (#24315)
+
+---
+
+## 🔧 Tooling & Self-Hosting
+
+- `DATABASE_POOL_MAX` sets the server database pool size. (#24249)
+- `OTEL_METRICS_DROP` drops selected OpenTelemetry metrics. (#23748)
+- Migrations continue when the database provider refuses to install `pg_search`. (#21517)
+- Removed: the legacy `createPlugin` / `createOrInstallPlugin` routes, the legacy CLI plugin command alias, the Dashboard entry in the Home sidebar, and the retired conversational onboarding agent. (#22999, #23972, #24022, #24287)
+
+> [!IMPORTANT]
+> **Database migrations (0229–0234):** new indexes, channel reactions and custom emoji tables, agent account pool tables, and token totals widened from `integer` to `bigint`. The bigint migration rewrites `topics`, `agent_operations`, `topic_analyses` and `agent_deliveries` once, and locks each table while it runs. On large self-hosted databases, plan the upgrade for a quiet period and back up first. (#23965, #23967, #23567, #24095, #24075)
 
 ---
 
 ## 🔒 Security & Reliability
 
-- **Security:** Server-side requests to user-supplied provider endpoints, images and ComfyUI go through the SSRF policy. (#23692, #23676)
-- **Security:** Workspace RBAC is enforced on `POST /responses`; share-link ids come from a CSPRNG; skill ZIP extraction is capped against zip bombs. (#23688, #23677, #23678)
-- **Security:** Email changes to an address another account uses are rejected. (#23590)
-- **Reliability:** Connector OAuth refresh is coordinated across instances. (#23300)
-- **Reliability:** Large chat uploads show why they failed and retry transient part failures. (#23427)
-- **Reliability:** Fewer redundant client polls and topic refetches; Skill Store lists are virtualized. (#23745, #23160, #23744)
+- **Security:** Outbound requests and callback credentials are constrained. (#24110)
+- **Security:** Device runs act as their caller within Agent scopes, never as the machine. (#21284)
+- **Security:** Device Agents get per-run credentials, device actions are audited, and tokens are redacted from logs. (#24002)
+- **Reliability:** Replies keep saving after a topic's token total passes the int4 limit. (#23965)
+- **Reliability:** Stalled uploads fail instead of hanging, and images are encoded off the main thread. (#23871)
+- **Reliability:** The web crawler rejects anti-bot challenge pages instead of returning them as content. (#23898)
 
 ---
 
 ## 👥 Contributors
 
-Huge thanks to **12 contributors** who shipped **358 merged PRs** this cycle.
+Huge thanks to **14 contributors** who shipped **374 merged PRs** this cycle.
 
-@ImSingee · @smbslt3 · @Max-Reisinger · @hezhijie0327 · @ZhuYuxuan9302 · @arvinxx · @AmAzing129 · @tjx666 · @rdmclin2 · @Innei · @MarioJames · @ONLY-yours
+@ImSingee · @Bella-rab · @yuyongyan29-dev · @luoling8192 · @aniruddhaadak80 · @tjx666 · @rdmclin2 · @arvinxx · @Innei · @AmAzing129 · @MarioJames · @nekomeowww · @sudongyuer · @canisminor1990
 
-Plus @lobehub-coder for maintenance.
+Plus @lobehub-coder and @lobehubbot for maintenance.
 
 ---
 
-**Full Changelog**: v2.3.5...release/weekly-20261124-3
+**Full Changelog**: v2.3.6...release/weekly-20261203
 
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
+### Desktop release recovery
 
-<!-- desktop-release-request {"schemaVersion":1,"mode":"initialize","mergeSha":"061f4d9fa334d5555b06bd7d95a0ce6078e9153c","prNumber":23789} -->
+Pinned to the compatible Cloud revision `fc4fececa6a7f2f6cac126a171b51e772c39876d`. Full overlay type-check passed against OSS `a75ad3d15cb848a7153b838821a66bf209163da4`.
+
+Previous undelivered attempt: https://github.com/lobehub/lobehub/actions/runs/47107653321
+
+<!-- desktop-release-request {"schemaVersion":1,"mode":"recovery","cloudSha":"fc4fececa6a7f2f6cac126a171b51e772c39876d","recoveryBaseSha":"061f4d9fa334d5555b06bd7d95a0ce6078e9153c","overrideReason":"Recover the undelivered v2.3.7 Desktop release with the Cloud revision whose OSS gitlink matches the release sources; the previous Cloud HEAD failed the overlay type check.","mergeSha":"a75ad3d15cb848a7153b838821a66bf209163da4","prNumber":24338,"prBaseSha":"061f4d9fa334d5555b06bd7d95a0ce6078e9153c"} -->
