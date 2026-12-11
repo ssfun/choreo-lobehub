@@ -2,143 +2,79 @@
 
 # Version
 
-v2.3.7
+v2.3.9
 
 # Releases
 
-## Release v2.3.7
+## Release v2.3.9
 
-From PR #24338: https://github.com/lobehub/lobehub/pull/24338
+From PR #24806: https://github.com/lobehub/lobehub/pull/24806
 
-# 🚀 LobeHub Release (20261203)
+# 🚀 LobeHub Release (20261211)
 
-**Release Date:** December 3, 2026  
-**Since v2.3.6:** 374 merged PRs · 14 contributors
+**Release Date:** December 11, 2026  
+**Since v2.3.8:** 28 merged PRs · 5 contributors
 
-> Agents can now run on cloud machines, post cards into Channels, and be driven from outside LobeHub through a full runs API. Chats also stay fresher with less polling.
+> Coming back to a long, expensive chat no longer means paying to resend its whole history: compression now follows the prompt cache, writes a hand-off snapshot, and can use a model you pick. The CLI also gains persistent terminal sessions.
 
 ---
 
 ## ✨ Highlights
 
-- **Agent Runs API** — Start runs asynchronously, follow their status over SSE, then cancel, steer, answer interventions or send tool results from your own code. You can add context to a run and replace it mid-run, and set `reasoningEffort`, `toolChoice` or a different model per call. (#23253, #24103, #24296, #24298, #24125)
-- **Cloud machines for Agents** — Choose where a new Agent runs while you create it, including a cloud host. Cloud machines get their own label in device settings and pickers, and a sleeping machine shows a wake hint instead of failing silently. (#24150, #24245, #24289, #24268, #24325)
-- **A2UI cards in topics** — Agents can answer with interactive cards, and can post cards outside their reply through webhook and Task delivery. External runtimes render the same cards with `lh card render`. (#23825, #23867, #23874)
-- **Push instead of polling** — Channels, the inbox badge and Agent runs now update from gateway push. The desktop app stops polling while its window is hidden. (#24185, #24191, #24194, #24152)
-- **Fewer surprise cache misses** — Before a long chat would re-read its whole history (after an idle gap, a model switch or a tool change), the chat warns you first. Context usage estimates now use the model's own token counts. (#24013, #24148, #24053)
-- **Scheduled tasks calendar** — See scheduled tasks in a calendar view, open them from their own sidebar entry, and open task details straight from cache. (#24024, #24186, #24098)
+- **Cheaper returns to long chats** — When you come back to a long conversation after its prompt cache has expired, LobeHub summarizes the history with a cheaper model first instead of resending all of it at full price. (#24791)
+- **Cache-aware compression** — Compression keeps using the run's own model while the prompt cache is warm, and switches to a cheaper summary model once it is cold. (#24683)
+- **Choose the compression model** — A new **Context compression** row in Settings → Service Model picks the model used for cold-cache summaries. (#24777)
+- **Hand-off summaries** — Compressed history is now a state snapshot (goal, constraints, decisions, progress) the model can keep working from, rather than shortened meeting notes. (#24740)
+- **Persistent terminals in the CLI** — `lh term` opens persistent terminal sessions. (#24763)
+- **Reasoning effort slider** — Set reasoning effort from a slider in the model panel footer. (#24783, #24801)
 
 ---
 
 ## 🏗️ Core Agent & Architecture
 
-### Agent runtime
-
-- Agents pick up agent files from directories they enter mid-run. (#23959)
-- Sub-agent runs have a default step budget, and `callSubAgent` timeouts now apply in single chat. (#24055, #24067)
-- Runs waiting on an unanswered card expire after 24 hours, and todo-only loops pause instead of spinning. (#23785, #22438)
-- LLM calls stop before the step invocation is killed. (#23363)
-- Run spend is attributed to the root Agent. (#23847)
-- The available-skills snapshot is reused across warm turns, and cloud-sandbox prompt blocks stay on a snapshot, so more requests hit the prompt cache. (#23815, #24241)
-
-### Conversation
-
-- Compression shows as a divider, and you can scroll through the history it replaced. (#23846)
-- Edit a sent message into a new topic, attachments included. (#23955)
-- Switching topics, opening chats and streaming rich replies cause fewer re-renders. Scrolling long chats no longer recalculates styles for the whole page. (#22939, #23077, #24034, #23294)
-- Agents that can't be steered are restarted when you send a follow-up. Steered messages are marked with an arrow. (#24029, #23946)
-
-### MCP & tools
-
-- MCP servers can ask for input through Form and URL elicitation, including servers run on `lh connect` devices. (#21750, #24108)
-- MCP Apps views from device-run servers render on every client. (#24039)
-- Legacy MCP plugins migrate to connectors. (#23969)
-- Vision models receive the images MCP tools return, and server MCP tool results reach the model once. (#24106, #24092)
-
----
-
-## 📱 Platforms / Integrations
-
-### Devices & cloud machines
-
-- Open a terminal from the device detail page, and search the device list. (#24027, #24147)
-- `lh device exec`, `lh agent exec` and `lh device bridge` run commands on connected devices. (#24087)
-- Android and iOS devices get their own icons. (#21972)
-- A refused cloud device wake says why. (#24153)
-- Heterogeneous Agents in a project run on their own device first. (#24000)
-
-### OpenAPI
-
-- `stream: true` on text and object generations, image parts in generation messages, and token usage (including cached input tokens) on object generations. (#24121, #23937, #24201)
-- Runs record the API key or OAuth client that started them. Access tokens issued to user-created OAuth apps now last one hour. (#24133, #24220)
-- `/api/v1/llms.txt` and `/api/v1/llms-full.txt` describe the API for AI agents, generated from the live OpenAPI spec. (#24204)
-
-### Bots & webhooks
-
-- Idle persistent bots can sleep and wake on demand. (#24003)
-- Inbound webhooks accept their key as `?key=` for senders that can only set a URL. (#24329)
-- Telegram replies stay inside the forum topic they answer. (#23950)
-
-### Models
-
-- Featured models appear in the model switch, and disabled models are listed dimmed with a reason. (#23470, #24025)
-- New cards: Gemini 4 Hydrogen, Vertex Argon/Hydrogen, StepFun Step 5, GLM-5.4, Qwen4 Max and Hy4 flash. Retired Volcengine Seedream image models are replaced. (#24205, #24295, #24267, #24064)
-- `ENABLED_DEEPSEEK` now controls whether DeepSeek is shown. (#15779)
+- Token estimates are memoized across agent steps, so long runs spend less time counting. (#24770)
+- Goal context keeps stable ids, so it no longer breaks the prompt cache on every step; shared-Agent visitors only get tool guides for tools they can actually use. (#24788)
+- The goal sweep stops re-ticking goals that are stuck. (#24768)
+- Explicit upstream quota errors are shown as they are instead of being replaced by a generic fallback. (#24796)
+- Control messages to external agents expire before the caller stops waiting, so an unclaimed command reports `expired` reliably. (#24804)
 
 ---
 
 ## 🖥️ CLI & User Experience
 
-- `lh login --pair` signs in with a one-time pairing code. (#24333)
-- Rename a topic by double-clicking its row, move through topic rows with the keyboard, and press F2 to rename. (#23373, #23936)
-- Optionally hide the running time in the topic list. (#23068)
-- Favorite knowledge bases. New favorites go to the top and can be removed with one click. (#23794, #23865)
-- Account and space settings are split, and opening Settings starts on the current space. (#23788, #23899)
-- Ask-user questions have named tabs, a Next button and a single note, and pressing Esc keeps your draft. (#23890)
-- Desktop: open an unbound `lh app` directory as a new project. (#23880)
-- An Agent profile now has a Deliveries tab. (#24315)
-
----
-
-## 🔧 Tooling & Self-Hosting
-
-- `DATABASE_POOL_MAX` sets the server database pool size. (#24249)
-- `OTEL_METRICS_DROP` drops selected OpenTelemetry metrics. (#23748)
-- Migrations continue when the database provider refuses to install `pg_search`. (#21517)
-- Removed: the legacy `createPlugin` / `createOrInstallPlugin` routes, the legacy CLI plugin command alias, the Dashboard entry in the Home sidebar, and the retired conversational onboarding agent. (#22999, #23972, #24022, #24287)
-
-> [!IMPORTANT]
-> **Database migrations (0229–0234):** new indexes, channel reactions and custom emoji tables, agent account pool tables, and token totals widened from `integer` to `bigint`. The bigint migration rewrites `topics`, `agent_operations`, `topic_analyses` and `agent_deliveries` once, and locks each table while it runs. On large self-hosted databases, plan the upgrade for a quiet period and back up first. (#23965, #23967, #23567, #24095, #24075)
+- The CLI talks to `api.lobehub.com` by default while web links still open on `lobehub.com`. (#24781)
+- Channel conversations now show inside the topic list instead of a separate section. (#24785)
+- The generating group's usage mark sits in the step column again. (#24798)
+- Artboard links show the artboard's title and icon. (#24771)
+- What's New supports custom hero and action steps, with back navigation and page dots. (#24779)
+- Checkout explains what a bonus campaign adds to a purchase. (#24786)
 
 ---
 
 ## 🔒 Security & Reliability
 
-- **Security:** Outbound requests and callback credentials are constrained. (#24110)
-- **Security:** Device runs act as their caller within Agent scopes, never as the machine. (#21284)
-- **Security:** Device Agents get per-run credentials, device actions are audited, and tokens are redacted from logs. (#24002)
-- **Reliability:** Replies keep saving after a topic's token total passes the int4 limit. (#23965)
-- **Reliability:** Stalled uploads fail instead of hanging, and images are encoded off the main thread. (#23871)
-- **Reliability:** The web crawler rejects anti-bot challenge pages instead of returning them as content. (#23898)
+- **Security:** The data importer now scopes existing-record lookups to the importing user, so an import can no longer match another account's providers or models. (#24790)
+- **Auth:** Device-code sign-in keeps its session through login (#24793); sign-in shows translated password errors (#24787) and falls back to English instead of raw keys (#24780); a registered email signing up again emails the owner (#24784); parameterized sign-in routes render in the request's language and keep their query. (#24767)
+
+---
+
+## 🔧 Tooling & Docs
+
+- Desktop Stable is paired with the Cloud build recorded for the release, and database tests no longer leak mocks between files. (#24800)
+- Missing locale keys translated (#24799); README shows LobeBase as the model relay provider (#24778) and drops a broken badge (#24797).
 
 ---
 
 ## 👥 Contributors
 
-Huge thanks to **14 contributors** who shipped **374 merged PRs** this cycle.
+Huge thanks to **5 contributors** who shipped **28 merged PRs** this cycle.
 
-@ImSingee · @Bella-rab · @yuyongyan29-dev · @luoling8192 · @aniruddhaadak80 · @tjx666 · @rdmclin2 · @arvinxx · @Innei · @AmAzing129 · @MarioJames · @nekomeowww · @sudongyuer · @canisminor1990
+@ImSingee · @tjx666 · @arvinxx · @MarioJames · @AmAzing129
 
-Plus @lobehub-coder and @lobehubbot for maintenance.
+Plus @lobehub-coder for maintenance.
 
 ---
 
-**Full Changelog**: v2.3.6...release/weekly-20261203
+**Full Changelog**: v2.3.8...v2.3.9
 
-### Desktop release recovery
-
-Pinned to the compatible Cloud revision `fc4fececa6a7f2f6cac126a171b51e772c39876d`. Full overlay type-check passed against OSS `a75ad3d15cb848a7153b838821a66bf209163da4`.
-
-Previous undelivered attempt: https://github.com/lobehub/lobehub/actions/runs/47107653321
-
-<!-- desktop-release-request {"schemaVersion":1,"mode":"recovery","cloudSha":"fc4fececa6a7f2f6cac126a171b51e772c39876d","recoveryBaseSha":"061f4d9fa334d5555b06bd7d95a0ce6078e9153c","overrideReason":"Recover the undelivered v2.3.7 Desktop release with the Cloud revision whose OSS gitlink matches the release sources; the previous Cloud HEAD failed the overlay type check.","mergeSha":"a75ad3d15cb848a7153b838821a66bf209163da4","prNumber":24338,"prBaseSha":"061f4d9fa334d5555b06bd7d95a0ce6078e9153c"} -->
+<!-- desktop-release-request {"schemaVersion":1,"mode":"initialize","mergeSha":"ce641c2fbedbb00ed615068fdc06e5a6c04a56b5","prNumber":24806} -->
